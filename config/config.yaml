@@ -133,6 +133,11 @@ clustering:
   feature_columns:
     - "tööstaatus"
     - "eesmärk"
+    - "kapital"
+    - "vaba_aeg"
+    - "ettevõtlustaust"
+    - "vanus"
+    - "haridustase"
     - "Sobivaim kombinatsioon"
     - "Väljakutsed"
 
