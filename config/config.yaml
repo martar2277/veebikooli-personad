@@ -1,0 +1,171 @@
+# Persona Analysis System Configuration
+
+# Profile Generation Settings
+profile_generation:
+  n_slices: 72                    # Number of balanced primary variable slices
+  n_intra_slice: 4                # Profiles per slice (using Latin Hypercube)
+  age_min: 18
+  age_max: 70
+  random_seed: 42
+
+  # Primary categorical variables (key persona dimensions)
+  primary_variables:
+    tööstaatus:
+      - "lõpetas palgatöö"
+      - "töötab täisajaliselt edasi"
+      - "töötab osaajaliselt edasi"
+
+    eesmärk:
+      - "täisajaline ettevõtja"
+      - "ettevõtlus ja palgatöö"
+      - "lepingud ja palgatöö"
+
+    kapital:
+      - "0-500 eurot"
+      - "500-2000 eurot"
+      - "2000-10000 eurot"
+      - "üle 10000 euro"
+
+    vaba_aeg:
+      - "kuni 5 tundi nädalas"
+      - "kuni 10 tundi nädalas"
+      - "kuni 20 tundi nädalas"
+      - "kuni 40 tundi nädalas"
+
+    ettevõtlustaust:
+      - "on olnud ainult palgatöötaja ühes töökohas"
+      - "on olnud lepingulised tööd või mitu töökohta"
+      - "on olnud ettevõtja ja palganud töötajaid"
+
+  # Secondary variables (enrichment)
+  secondary_variables:
+    staaž:
+      - "pikk erialane staaž"
+      - "pikk mitme ala staaž"
+      - "lühike tööstaaž"
+
+    töökontaktid:
+      - "palju"
+      - "keskmiselt"
+      - "vähe"
+
+    maine:
+      - "hea"
+      - "keskmine"
+      - "halb"
+      - "tundmatu"
+
+    sugu:
+      - "mees"
+      - "naine"
+
+    haridustase:
+      - "põhiharidus"
+      - "kutseharidus"
+      - "keskharidus"
+      - "kõrgharidus"
+      - "magistri või doktorikraad"
+
+    hariduse_valdkond:
+      - "tehnika"
+      - "it"
+      - "loodus"
+      - "sotsiaal"
+      - "majandus"
+      - "õpetamine"
+      - "meditsiin"
+      - "kunst"
+      - "õigus"
+      - "keel"
+      - "muu"
+
+    perekonnaseis:
+      - "vallaline"
+      - "abikaasa"
+      - "lapsed"
+      - "abikaasa ja lapsed"
+      - "koos vanematega"
+
+    elukoht:
+      - "suur_linn"
+      - "linn"
+      - "maa-asula"
+      - "küla"
+      - "üksik maja"
+
+    käitumisprobleemid:
+      - "jah"
+      - "ei"
+
+# LLM Analysis Settings
+llm_analysis:
+  provider: "openai"              # "openai" or "google"
+  model: "gpt-4o"                 # or "gemini-2.0-flash-exp"
+  temperatures: [0.6, 0.7, 0.9]   # Generate multiple responses per profile
+  max_retries: 2
+  retry_sleep: 1.0
+  timeout: 60
+  checkpoint_every: 50            # Save progress every N profiles
+
+  # Prompt template configuration
+  prompt:
+    system_role: "Sa oled ise ettevõtja ja samas ka kogenud ettevõtlusnõustaja ja täiskasvanuõppe nõustaja."
+    response_format: "json_object"
+
+    # Expected output structure
+    expected_keys:
+      - "Sobivaim kombinatsioon"
+      - "Väljakutsed"
+      - "Vajadused"
+
+# Clustering Settings
+clustering:
+  methods:
+    - "kmeans"
+
+  kmeans:
+    k_range: [2, 10]              # Test cluster counts
+    n_init: 10
+    random_state: 42
+    auto_select: true             # Automatically select optimal k
+
+  # Features to use for clustering
+  feature_columns:
+    - "tööstaatus"
+    - "eesmärk"
+    - "Sobivaim kombinatsioon"
+    - "Väljakutsed"
+
+  # Visualization
+  plot_results: true
+  plot_format: "png"
+
+# Output Settings
+output:
+  base_dir: "output"
+  profiles_csv: "profiilid.csv"
+  profiles_ndjson: "profiilid.ndjson"
+  llm_responses: "responses_long.jsonl"
+  clustered_personas: "personas_clustered.csv"
+  analysis_report: "persona_analysis_report.html"
+
+  # Retention
+  keep_intermediate: true
+  compress_large_files: false
+
+# Logging Settings
+logging:
+  level: "INFO"                   # DEBUG, INFO, WARNING, ERROR, CRITICAL
+  format: "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
+  log_to_file: true
+  log_file: "logs/persona_analysis.log"
+  log_rotation: true
+  max_bytes: 10485760             # 10MB
+  backup_count: 5
+
+# Performance Settings
+performance:
+  parallel_llm_calls: true
+  max_workers: 5                  # For concurrent LLM calls
+  use_cache: true
+  cache_dir: "cache"

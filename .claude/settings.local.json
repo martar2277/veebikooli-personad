@@ -1,0 +1,14 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(mkdir:*)",
+      "Bash(chmod:*)",
+      "Bash(if [ -d .git ])",
+      "Bash(then echo \"Git already initialized\")",
+      "Bash(else echo \"Git not initialized yet\")",
+      "Bash(fi)"
+    ],
+    "deny": [],
+    "ask": []
+  }
+}
